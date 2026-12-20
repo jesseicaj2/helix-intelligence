@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HELIX — A human-centered personal intelligence and execution system.">
+    <meta name="theme-color" content="#0b1420">
+    <title>H.E.L.I.X. | Personal Intelligence</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="assets/logo.svg" alt="" class="brand-logo">
+                <div>
+                    <h1>H.E.L.I.X.</h1>
+                    <p>Personal Intelligence</p>
+                </div>
+            </div>
+
+            <p class="nav-label">WORKSPACE</p>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <button class="nav-item active" data-page="dashboard">Dashboard</button>
+                <button class="nav-item" data-page="goals">Goals</button>
+                <button class="nav-item" data-page="tasks">Tasks</button>
+                <button class="nav-item" data-page="alignment">Alignment</button>
+                <button class="nav-item" data-page="momentum">Momentum</button>
+                <button class="nav-item" data-page="reflect">Reflect</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>H.E.L.I.X. V1.0</span>
+                <p>Insight into action.</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">PERSONAL INTELLIGENCE SYSTEM</p>
+                    <h2 id="page-title">Dashboard</h2>
+                </div>
+                <span class="system-status">Prototype V1.0</span>
+            </header>
+
+            <section id="dashboard" class="page active">
+                <div class="hero">
+                    <p class="eyebrow">YOUR INTELLIGENCE WORKSPACE</p>
+                    <h2>Welcome to H.E.L.I.X.</h2>
+                    <p>Weaving knowledge into a spiral of growth,
+                    where insight becomes momentum across study,
+                    career, and self.</p>
+                </div>
+
+                <div class="metrics-grid">
+                    <article class="metric-card">
+                        <p>Active Goals</p>
+                        <strong id="goal-count">0</strong>
+                    </article>
+                    <article class="metric-card">
+                        <p>Open Tasks</p>
+                        <strong id="task-count">0</strong>
+                    </article>
+                    <article class="metric-card">
+                        <p>Goal Alignment</p>
+                        <strong id="alignment-score">—</strong>
+                    </article>
+                </div>
+
+                <article class="insight-card">
+                    <p class="eyebrow">INTELLIGENCE INSIGHT</p>
+                    <h3>Turn intention into meaningful action.</h3>
+                    <p id="dashboard-insight">
+                        Define your goals and tasks to begin building
+                        your personal execution system.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <h3>Priority Actions</h3>
+                    <div id="priority-list" class="empty-state">
+                        No tasks available yet.
+                    </div>
+                </article>
+            </section>
+
+            <section id="goals" class="page" hidden>
+                <h2>Goals</h2>
+                <p class="section-description">Define what matters and establish your direction.</p>
+                <div id="goals-content" class="panel">Module under development.</div>
+            </section>
+
+            <section id="tasks" class="page" hidden>
+                <h2>Tasks</h2>
+                <p class="section-description">Translate your intentions into actionable steps.</p>
+                <div id="tasks-content" class="panel">Module under development.</div>
+            </section>
+
+            <section id="alignment" class="page" hidden>
+                <h2>Goal Alignment</h2>
+                <p class="section-description">Understand how your actions support your goals.</p>
+                <div id="alignment-content" class="panel">Module under development.</div>
+            </section>
+
+            <section id="momentum" class="page" hidden>
+                <h2>Momentum</h2>
+                <p class="section-description">Track execution and meaningful progress.</p>
+                <div id="momentum-content" class="panel">Module under development.</div>
+            </section>
+
+            <section id="reflect" class="page" hidden>
+                <h2>Reflect</h2>
+                <p class="section-description">Learn from experience and refine your direction.</p>
+                <div id="reflect-content" class="panel">Module under development.</div>
+            </section>
+
+            <footer class="main-footer">
+                H.E.L.I.X. — Holistic Educational, Life, Insight,
+                and eXecution Engine
+            </footer>
+        </main>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

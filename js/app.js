@@ -381,8 +381,9 @@ function renderDashboard() {
     $("goal-count").textContent = state.goals.length;
     $("task-count").textContent = openTasks.length;
 
-    // Alignment scoring will be implemented in Phase V.
-    $("alignment-score").textContent = "—";
+    const alignment = calculateAlignment();
+    $("alignment-score").textContent =
+        alignment.score === null ? "—" : `${alignment.score}%`;
 
     $("dashboard-insight").textContent =
         !state.goals.length
@@ -415,10 +416,149 @@ function renderDashboard() {
         : "No open tasks available.";
 }
 
+
+// HELIX demonstration analytics: deterministic, explainable heuristics.
+function calculateAlignment() {
+    const open = state.tasks.filter(t => !t.completed);
+    let totalWeight = 0;
+    let linkedWeight = 0;
+    let linked = 0;
+
+    for (const task of open) {
+        const goal = getGoal(task.goalId);
+        const rating = v => Math.min(5, Math.max(1, Number(v) || 3));
+        const weight = rating(task.priority) * rating(task.impact)
+            * rating(goal?.importance);
+        totalWeight += weight;
+        if (goal) {
+            linkedWeight += weight;
+            linked++;
+        }
+    }
+
+    return {
+        score: totalWeight ? Math.round(100 * linkedWeight / totalWeight) : null,
+        linked,
+        total: open.length
+    };
+}
+
+function renderAlignment() {
+    const result = calculateAlignment();
+
+    const cards = state.goals.map(goal => {
+        const tasks = state.tasks.filter(t => t.goalId === goal.id);
+        const completed = tasks.filter(t => t.completed).length;
+        const percent = tasks.length
+            ? Math.round(100 * completed / tasks.length) : 0;
+
+        return `<article class="item-card">
+            <h4>${e(goal.title)}</h4>
+            <p>${e(goal.category)} · Importance ${e(goal.importance)}/5</p>
+            <p>${completed}/${tasks.length} tasks completed</p>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:${percent}%"></div>
+            </div>
+            <p>${percent}% complete</p>
+            <p>${tasks.length
+                ? "Supporting actions have been defined."
+                : "Add a linked task to support this goal."}</p>
+        </article>`;
+    }).join("");
+
+    $("alignment-content").innerHTML = `
+        <h3>Explainable Goal Alignment</h3>
+        <p><strong>${result.score === null
+            ? "Not assessed" : result.score + "%"}</strong>
+            weighted task-to-goal coverage</p>
+        <p>${result.linked} of ${result.total}
+            open tasks are linked to defined goals.</p>
+        <p><small>Method: priority × impact × goal importance.
+            Unlinked tasks use neutral importance 3.
+            This measures task coverage, not compatibility
+            between goals. It is not a trained AI model.</small></p>
+        <div class="item-grid">${cards ||
+            '<p class="empty-state">Create a goal to begin.</p>'}</div>
+    `;
+}
+
+function renderMomentum() {
+    const total = state.tasks.length;
+    const completed = state.tasks.filter(t => t.completed).length;
+    const percent = total ? Math.round(100 * completed / total) : 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const overdue = state.tasks.filter(t => {
+        if (t.completed || !/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate || "")) return false;
+        const [y, m, d] = t.dueDate.split("-").map(Number);
+        const date = new Date(y, m - 1, d);
+        return date.getFullYear() === y
+            && date.getMonth() === m - 1
+            && date.getDate() === d
+            && date < today;
+    });
+
+    $("momentum-content").innerHTML = `
+        <h3>Execution Momentum</h3>
+        <div class="metrics-grid">
+            <article class="metric-card"><p>Completed</p>
+                <strong>${completed}/${total}</strong></article>
+            <article class="metric-card"><p>Completion Rate</p>
+                <strong>${percent}%</strong></article>
+            <article class="metric-card"><p>Overdue</p>
+                <strong>${overdue.length}</strong></article>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="width:${percent}%"></div>
+        </div>
+        <p>${total - completed} open tasks remain.</p>
+        <p>${overdue.length
+            ? "Overdue: " + overdue.map(t => e(t.title)).join(", ")
+            : "No overdue tasks detected."}</p>
+    `;
+}
+
+function renderReflect() {
+    const open = state.tasks.filter(t => !t.completed);
+    const alignment = calculateAlignment();
+    const ranked = [...open].sort((a, b) => {
+        const score = t => (Number(t.priority) || 3)
+            * (Number(t.impact) || 3)
+            / Math.max(1, Number(t.effort) || 3);
+        return score(b) - score(a);
+    });
+
+    const next = ranked[0];
+    const observations = [
+        `${state.goals.length} goals currently defined.`,
+        `${alignment.linked} of ${alignment.total} open tasks support a defined goal.`,
+        `${state.tasks.filter(t => t.completed).length} tasks completed.`,
+        next
+            ? `Suggested next action: ${next.title}`
+            : "No open tasks. Define your next action."
+    ];
+
+    $("reflect-content").innerHTML = `
+        <h3>Reflection & Next Actions</h3>
+        <p>Insights generated from your current goals and tasks.</p>
+        <div class="item-grid">
+            ${observations.map(item =>
+                `<article class="item-card"><p>${e(item)}</p></article>`
+            ).join("")}
+        </div>
+        <p><small>Next actions use priority × impact ÷ effort.
+            These are rule-based suggestions, not AI-model predictions.</small></p>
+    `;
+}
+
 function renderAll() {
     renderDashboard();
     renderGoals();
     renderTasks();
+    renderAlignment();
+    renderMomentum();
+    renderReflect();
 }
 
 function initializeDashboardActions() {
